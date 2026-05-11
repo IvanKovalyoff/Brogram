@@ -4,7 +4,7 @@ A responsive React application that guides users through a structured 30-day bro
 
 ## Live Demo
 
->  _Deployment link here (Netlify)_
+>  brogram-training.netlify.app
 
 ## Features
 
@@ -18,10 +18,11 @@ A responsive React application that guides users through a structured 30-day bro
 
 | Layer | Technology |
 |---|---|
-| UI Framework | React 18 (hooks-based, no class components) |
-| Build Tool | Vite |
+| UI Framework | React 19 (hooks-based, no class components) |
+| Build Tool | Vite 8 |
 | Styling | Custom CSS + FantaCSS design system |
 | State | `useState` (lazy initializer) + `localStorage` |
+| Portals | `ReactDOM.createPortal` |
 | Routing | None (single-page) |
 
 ## Course
@@ -54,6 +55,31 @@ src/
 └── utils/
     └── index.js          # Workout data (30 days) + exercise descriptions
 ```
+
+## Key Implementation Details
+
+**Sequential unlock logic** (`Grid.jsx`) — a workout is locked unless its predecessor is marked complete, enforcing program progression without any server-side state:
+
+```js
+const isLocked = !isCompleted && !prevCompleted;
+```
+
+**Lazy `localStorage` initializer** — state is hydrated from storage on first render only, avoiding redundant reads on every re-render:
+
+```js
+const [savedWorkouts, setSavedWorkouts] = useState(() => {
+  const stored = localStorage.getItem('brogram');
+  return stored ? JSON.parse(stored) : {};
+});
+```
+
+**Complete gate** — the "Complete" button stays disabled until every main exercise has a weight logged, preventing accidental completion:
+
+```js
+disabled={Object.keys(weights).length !== workout.length}
+```
+
+**React Portal for modal** — the exercise description modal is rendered outside the component tree into a dedicated `#portal` DOM node, avoiding z-index and overflow stacking issues.
 
 ## Author
 
